@@ -18,8 +18,11 @@ PORT="${DEPLOY_PORT:-22}"
 ARCHIVE_PATH="${DEPLOY_ARCHIVE_PATH:-/root/site-backups/wrenxin.com}"
 
 SSH_OPTS=(-p "$PORT" -o StrictHostKeyChecking=accept-new)
+# scp uses uppercase -P for port; ssh uses lowercase -p. Keep them separate.
+SCP_OPTS=(-P "$PORT" -o StrictHostKeyChecking=accept-new)
 if [[ -n "${DEPLOY_SSH_KEY:-}" ]]; then
   SSH_OPTS+=(-i "$DEPLOY_SSH_KEY")
+  SCP_OPTS+=(-i "$DEPLOY_SSH_KEY")
 fi
 
 SRC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -43,5 +46,5 @@ if [ -f "\$webroot/index.html" ]; then
   echo "Archived previous index.html to \$archive_dir/index.html.\$stamp"
 fi
 ARCHIVE
-scp "${SSH_OPTS[@]}" -r "$STAGE"/. "$DEPLOY_HOST:$DEPLOY_PATH/"
+scp "${SCP_OPTS[@]}" -r "$STAGE"/. "$DEPLOY_HOST:$DEPLOY_PATH/"
 echo "Done."
