@@ -12,45 +12,48 @@
 <body>
 <main>
   <header class="hero">
-    <p class="site-name">技术实践札记</p>
+    <p class="site-name">
+      <span class="i18n"><span lang="zh-CN">技术实践札记</span><span lang="en">Technical Practice Notes</span></span>
+    </p>
     <h1>Wren Xin</h1>
-    <p class="tagline">Developer · Open-source maker</p>
+    <p class="tagline i18n"><span lang="zh-CN">开发者 · 开源作者</span><span lang="en">Developer · Open-source maker</span></p>
     <nav aria-label="Sections">
-      <a href="#works">Works</a>
-      <a href="#about">About</a>
-      <a href="mailto:wrenxin820@gmail.com">Contact</a>
+      <a href="#works"><span class="i18n"><span lang="zh-CN">作品</span><span lang="en">Works</span></span></a>
+      <a href="#about"><span class="i18n"><span lang="zh-CN">关于</span><span lang="en">About</span></span></a>
+      <a href="mailto:dev@wrenxin.com"><span class="i18n"><span lang="zh-CN">联系</span><span lang="en">Contact</span></span></a>
+      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch to English">EN</button>
     </nav>
   </header>
 
   <section id="works">
-    <h2>Works</h2>
+    <h2 class="i18n"><span lang="zh-CN">作品</span><span lang="en">Works</span></h2>
 
     <article class="work">
       <div class="work-head">
         <h3><a href="https://github.com/Wren-Xin/pi-workfeed">pi-workfeed</a></h3>
         <span class="tag">npm · MIT</span>
       </div>
-      <p class="desc">Agent workflow evidence — structured telemetry for the <a href="https://pi.dev">pi</a> coding agent. It records what an agent did in a form a model can read and reason about, so questions like “where did the time go” are answered from evidence, not impressions.</p>
+      <p class="desc i18n"><span lang="zh-CN">Agent 工作流证据工具——为 pi 编程 agent 提供结构化遥测。它把 agent 做过的事记录成模型可读、可推理的形式，于是「时间花在哪了」这类问题由证据回答，而不是凭印象。</span><span lang="en">Agent workflow evidence — structured telemetry for the pi coding agent. It records what an agent did in a form a model can read and reason about, so questions like "where did the time go" are answered from evidence, not impressions.</span></p>
       <p class="badges">
-        <img alt="test status" src="https://github.com/Wren-Xin/pi-workfeed/actions/workflows/test.yml/badge.svg">
-        <img alt="npm version" src="https://img.shields.io/npm/v/pi-workfeed.svg">
-        <img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg">
+        <img alt="test status" src="assets/badges/pi-workfeed-test.svg">
+        <img alt="npm version" src="assets/badges/pi-workfeed-npm.svg">
+        <img alt="license" src="assets/badges/license-mit.svg">
       </p>
     </article>
 
     <article class="work">
       <div class="work-head">
         <h3><a href="https://github.com/Wren-Xin/WrenShim">WrenShim</a></h3>
-        <span class="tag draft">in progress</span>
+        <span class="tag draft i18n"><span lang="zh-CN">进行中</span><span lang="en">in progress</span></span>
       </div>
-      <p class="desc">Linux-specialist agent framework — secure by default, auditable by design. Early draft; the public repository currently holds the design intent.</p>
+      <p class="desc i18n"><span lang="zh-CN">Linux 专用 agent 框架——默认安全、可审计。早期草稿，公开仓库目前只存放设计意图。</span><span lang="en">Linux-specialist agent framework — secure by default, auditable by design. Early draft; the public repository currently holds the design intent.</span></p>
     </article>
   </section>
 
   <section id="about">
-    <h2>About</h2>
-    <p>Independent developer. Interested in developer tooling, agent workflow observability, and systems that keep their own evidence.</p>
-    <p>Reachable at <a href="mailto:wrenxin820@gmail.com">wrenxin820@gmail.com</a>.</p>
+    <h2 class="i18n"><span lang="zh-CN">关于</span><span lang="en">About</span></h2>
+    <p class="i18n"><span lang="zh-CN">独立开发者。关注开发者工具、agent 工作流可观测性，以及能自我留存证据的系统。</span><span lang="en">Independent developer. Interested in developer tooling, agent workflow observability, and systems that keep their own evidence.</span></p>
+    <p><span class="i18n"><span lang="zh-CN">可通过</span><span lang="en">Reachable at</span></span> <a href="mailto:dev@wrenxin.com">dev@wrenxin.com</a><span class="i18n"><span lang="zh-CN">联系我。</span><span lang="en">.</span></span></p>
   </section>
 
   <footer>
@@ -58,5 +61,44 @@
     <p class="icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">闽ICP备2026047462号</a></p>
   </footer>
 </main>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('lang-toggle');
+  var titles = {
+    'zh-CN': '技术实践札记 — Wren Xin',
+    'en': 'Technical Practice Notes — Wren Xin'
+  };
+  var descriptions = {
+    'zh-CN': '技术实践札记 — Wren Xin 的作品与开源项目展示。',
+    'en': 'Technical Practice Notes — selected works and open-source projects by Wren Xin.'
+  };
+
+  function apply(lang) {
+    root.lang = lang;
+    document.title = titles[lang];
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) { meta.content = descriptions[lang]; }
+    if (lang === 'zh-CN') {
+      btn.textContent = 'EN';
+      btn.setAttribute('aria-label', 'Switch to English');
+    } else {
+      btn.textContent = '中文';
+      btn.setAttribute('aria-label', '切换到中文');
+    }
+  }
+
+  try {
+    var saved = localStorage.getItem('wrenxin-lang');
+    if (saved === 'en' || saved === 'zh-CN') { apply(saved); }
+  } catch (e) {}
+
+  btn.addEventListener('click', function () {
+    var next = root.lang === 'zh-CN' ? 'en' : 'zh-CN';
+    apply(next);
+    try { localStorage.setItem('wrenxin-lang', next); } catch (e) {}
+  });
+})();
+</script>
 </body>
 </html>

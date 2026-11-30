@@ -15,6 +15,7 @@ set -euo pipefail
 : "${DEPLOY_HOST:?DEPLOY_HOST is required}"
 : "${DEPLOY_PATH:?DEPLOY_PATH is required}"
 PORT="${DEPLOY_PORT:-22}"
+ARCHIVE_PATH="${DEPLOY_ARCHIVE_PATH:-/root/site-backups/wrenxin.com}"
 
 SSH_OPTS=(-p "$PORT" -o StrictHostKeyChecking=accept-new)
 if [[ -n "${DEPLOY_SSH_KEY:-}" ]]; then
@@ -29,6 +30,18 @@ trap 'rm -rf "$STAGE"' EXIT
 cp -R "$SRC_DIR/index.html" "$SRC_DIR/assets" "$STAGE/"
 
 echo "Deploying to ${DEPLOY_HOST}:${DEPLOY_PATH} (port ${PORT})"
-ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" "mkdir -p '$DEPLOY_PATH'"
+# Archive the previous version OUTSIDE webroot. Never leave .bak files where
+# nginx can serve them — old page titles become public evidence of a mismatch.
+ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" bash -s <<ARCHIVE
+set -euo pipefail
+archive_dir='$ARCHIVE_PATH'
+webroot='$DEPLOY_PATH'
+mkdir -p "\$webroot" "\$archive_dir"
+if [ -f "\$webroot/index.html" ]; then
+  stamp=\$(date +%Y%m%d-%H%M%S)
+  cp -a "\$webroot/index.html" "\$archive_dir/index.html.\$stamp"
+  echo "Archived previous index.html to \$archive_dir/index.html.\$stamp"
+fi
+ARCHIVE
 scp "${SSH_OPTS[@]}" -r "$STAGE"/. "$DEPLOY_HOST:$DEPLOY_PATH/"
 echo "Done."
