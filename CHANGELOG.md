@@ -14,8 +14,8 @@ All notable changes to this site are documented here.
 - Contact address switched to the verified domain mailbox `dev@wrenxin.com`.
 
 ### Changed
-- Badges self-hosted under `assets/badges/` — no runtime requests to GitHub or shields.io.
 - Deploy now archives the previous `index.html` outside webroot before publishing, so no `.bak` file is ever served.
+- Badges kept at provider URLs: self-hosting the SVGs would copy provider trademarks into the repo and freeze live data into stale snapshots.
 
 ### Security
 - Removed a publicly served backup file that exposed the pre-filing site name.

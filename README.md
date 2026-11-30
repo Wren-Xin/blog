@@ -11,10 +11,9 @@ Personal portfolio for Wren Xin — a single static page listing selected works 
 ## Structure
 
 ```
-index.html              page structure, bilingual content, language switch
-assets/style.css        all styling (light/dark, responsive)
-assets/badges/*.svg     self-hosted badges (no overseas CDN at runtime)
-scripts/deploy.sh       parameterized deploy helper (no credentials)
+index.html          page structure, bilingual content, language switch
+assets/style.css    all styling (light/dark, responsive)
+scripts/deploy.sh   parameterized deploy helper (no credentials)
 ```
 
 ## Language
@@ -25,9 +24,9 @@ language in `<span lang="zh-CN">` / `<span lang="en">` inside a `.i18n` element.
 
 ## Badges
 
-Badge SVGs are snapshots committed under `assets/badges/`. To refresh them,
-re-download from the provider and commit the updated files. Keeping them local
-avoids slow or blocked requests to GitHub / shields.io from mainland China.
+Badges are loaded directly from their providers (GitHub Actions / shields.io)
+so the numbers stay current. Do not copy badge SVGs into the repository —
+they contain provider trademarks and would become stale snapshots.
 
 ## Adding a work entry
 
