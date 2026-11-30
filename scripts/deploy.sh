@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Deploy the static site to a remote host over SSH.
-# All target details come from the environment — no host, path, port or
-# credential is stored in this repository.
+# All target details come from the environment.
 #
 #   DEPLOY_HOST=user@example.com   required
 #   DEPLOY_PATH=/var/www/site      required
 #   DEPLOY_PORT=22                 optional
 #   DEPLOY_SSH_KEY=/path/to/key    optional
+#   DEPLOY_ARCHIVE_PATH=/tmp/backup optional
 #
 # Usage:  DEPLOY_HOST=... DEPLOY_PATH=... ./scripts/deploy.sh
 
@@ -15,10 +15,10 @@ set -euo pipefail
 : "${DEPLOY_HOST:?DEPLOY_HOST is required}"
 : "${DEPLOY_PATH:?DEPLOY_PATH is required}"
 PORT="${DEPLOY_PORT:-22}"
-ARCHIVE_PATH="${DEPLOY_ARCHIVE_PATH:-/root/site-backups/wrenxin.com}"
+ARCHIVE_PATH="${DEPLOY_ARCHIVE_PATH:-/tmp/site-backups}"
 
 SSH_OPTS=(-p "$PORT" -o StrictHostKeyChecking=accept-new)
-# scp uses uppercase -P for port; ssh uses lowercase -p. Keep them separate.
+# scp uses -P; ssh uses -p.
 SCP_OPTS=(-P "$PORT" -o StrictHostKeyChecking=accept-new)
 if [[ -n "${DEPLOY_SSH_KEY:-}" ]]; then
   SSH_OPTS+=(-i "$DEPLOY_SSH_KEY")
@@ -33,8 +33,7 @@ trap 'rm -rf "$STAGE"' EXIT
 cp -R "$SRC_DIR/index.html" "$SRC_DIR/assets" "$STAGE/"
 
 echo "Deploying to ${DEPLOY_HOST}:${DEPLOY_PATH} (port ${PORT})"
-# Archive the previous version OUTSIDE webroot. Never leave .bak files where
-# nginx can serve them — old page titles become public evidence of a mismatch.
+# Archive the previous version outside webroot.
 ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST" bash -s <<ARCHIVE
 set -euo pipefail
 archive_dir='$ARCHIVE_PATH'
