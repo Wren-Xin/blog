@@ -55,8 +55,7 @@ nav {
 }
 nav a { font-size: 0.9rem; }
 .lang-toggle {
-  order: -1;
-  margin-right: auto;
+  margin-left: auto;
   padding: 0.15rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 6px;
