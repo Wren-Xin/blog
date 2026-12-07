@@ -40,7 +40,7 @@
         <h3><a href="https://github.com/Wren-Xin/pi-workfeed">pi-workfeed</a></h3>
         <span class="tag">npm · MIT</span>
       </div>
-      <p class="desc i18n"><span lang="zh-CN">Agent 工作流证据工具——为 pi 编程 agent 提供结构化遥测。它把 agent 做过的事记录成模型可读、可推理的形式，于是「时间花在哪了」这类问题由证据回答，而不是凭印象。</span><span lang="en">Agent workflow evidence — structured telemetry for the pi coding agent. It records what an agent did in a form a model can read and reason about, so questions like "where did the time go" are answered from evidence, not impressions.</span></p>
+      <p class="desc i18n"><span lang="zh-CN">pi 编程 agent 的工作流记录扩展。每次会话把任务、工具调用和耗时写进本地 JSONL 日志，再生成一份简短摘要，让 agent 直接读摘要回答「时间花在哪、哪次调用慢」，不用翻原始日志。</span><span lang="en">A workflow logger for the pi coding agent. Each session writes tasks, tool calls and timings to a local JSONL log, then derives a short digest the agent can read to answer "where did the time go, and which call was slow" without scanning the raw log.</span></p>
       <p class="badges">
         <img alt="test status" src="https://github.com/Wren-Xin/pi-workfeed/actions/workflows/test.yml/badge.svg">
         <img alt="npm version" src="https://img.shields.io/npm/v/pi-workfeed.svg">
