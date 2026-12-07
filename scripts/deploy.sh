@@ -27,7 +27,10 @@ fi
 
 SRC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 STAGE="$(mktemp -d)"
-trap 'rm -rf "$STAGE"' EXIT
+# STAGE cleanup is best-effort: on Git Bash the mktemp /tmp path can be
+# rejected by host safe-delete hooks. That must not fail an otherwise
+# successful deploy.
+trap 'rm -rf -- "$STAGE" 2>/dev/null || true' EXIT
 
 # Only publish the files the site actually needs.
 cp -R "$SRC_DIR/index.html" "$SRC_DIR/assets" "$STAGE/"
