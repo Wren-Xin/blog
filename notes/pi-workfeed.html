@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 干了十个小时的活，我却不知道它在干什么 — Wren Xin</title>
+<link rel="canonical" href="https://wrenxin.com/notes/pi-workfeed.html">
+<meta name="description" content="给 coding agent 做工作流可观测——把每次会话的工具调用、耗时、token、待办归因成一本 agent 自己读得懂的账，为流程优化提供数据入口。">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent 干了十个小时的活，我却不知道它在干什么">
+<meta property="og:description" content="给 coding agent 做工作流可观测——把每次会话的工具调用、耗时、token、待办归因成一本 agent 自己读得懂的账，为流程优化提供数据入口。">
+<meta property="og:url" content="https://wrenxin.com/notes/pi-workfeed.html">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="post-nav"><a href="../index.html"><span lang="zh-CN">← 返回首页</span><span lang="en">← Home</span></a></p>
+  <article class="post">
+    <h1>Agent 干了十个小时的活，我却不知道它在干什么</h1>
+    <p class="post-meta">2026-12-10</p>
+<p>说来好笑。前阵子我跑一批开发任务，从中午跑到晚上。屏幕上思考一行行往外滚，惭愧，我英文并不好，看不懂它在干什么，中途还切去看了 git 提交树，一个提交都没有。当时还在心里自我安慰，可能是在做大的重构，所以还没提交吧。</p>
+<p>差不多十个小时，任务才堪堪完成。事后一看，它确实没闲着，但绝大部分时间都在"看"，真正写代码的时间并不多。</p>
+<p>问题出在哪？不是模型太笨，是我没法在它跑着的时候问一句"你现在卡在哪步、这步多久了、要不要叫停"。</p>
+<h2>厂商有日志，但记的不是你要问的东西</h2>
+<p>主流 agent 其实有日志，Claude Code、Codex 都在本地落结构化的会话记录，机器读得没问题。我一开始以为差异在"能不能读"，查了一圈发现不是，真正的问题是它记的不是给我用的。</p>
+<p>它们记的是<strong>对话流水</strong>，不是<strong>工作流事件</strong>，没有一层告诉你"这次调用属于哪个任务、挂在哪个待办下"，因果得你从行的先后自己猜。而且这类本地格式，厂商不保证稳定，版本一换、字段一改，照着写的解析就废。更要紧的是它主动上报的那部分是面向平台大盘的粗颗粒指标，是为厂商大盘服务的，指标是会话数、token、成本、活跃时长，回答的是平台，不是"我这十小时卡在哪一步"。</p>
+<p>所以我要的，不是"能读的日志"，是一层<strong>工作流证据基础设施</strong>（Agent Workflow Evidence），记下来的东西要能当证据用，可归因到具体任务与待办、格式冻结承诺稳定、并且<strong>自动</strong>把几千行压成一页模型读得动的 digest，直接支撑"下一步改什么"的判断。日志只是"发生过什么"，证据是要拿来下结论、做优化的。</p>
+<p><strong>压成一页</strong>是为了节省上下文，模型读 200 行摘要，而不是把 2 万行原始日志塞进窗口；<strong>让 agent 来读</strong>是为了保护人的判断力，动辄几百上千行的调用日志，自己翻一遍？那是重复劳动，人对数字的直觉比起模型还是差点意思，交给模型就好。</p>
+<h2>pi-workfeed 的设计：把会话变成可归因的证据</h2>
+<p>它不是"又一个日志工具"，日志工具只管把发生过的事记全；pi-workfeed 管的是把这些事沉淀成能作为优化的证据。</p>
+<p>pi-workfeed 目前是 <strong>Pi Coding Agent 的扩展＋技能</strong>，靠 pi 的扩展 API 订阅任务／工具／待办事件、产出日志与 digest。不是跨 Agent 的通用适配器。</p>
+<p>它由三个部分组成，装进 pi 后一起加载——两个扩展（todo、journal）加一个技能（workfeed-analysis）：</p>
+<ul><li><strong>todo</strong>（扩展）：带每项计时的待办工具 <code>workfeed_todo</code>。它把"这个待办在 in_progress 上停了多久"记下来，id 不复用，免得新旧项串味。</li><li><strong>journal</strong>（扩展）：证据的写入和派生都在这层。任务、轮次、工具调用、token、待办变化，全落进一个 append-only 的 JSONL，这是<strong>真值</strong>；digest 由它从 JSONL 重算出来，是<strong>派生</strong>，不是另一本账。</li><li><strong>workfeed-analysis</strong>（Skill）：消费层。它把字段口径和下钻步骤交给模型，让 agent 读 digest 时不乱猜。光有证据没人会读等于没记，"面向 AI 阅读"就是在这层落地的。</li></ul>
+<p>三层是单向的，todo 和 journal 把证据记下来，journal 从日志算出 digest，workfeed-analysis 教模型读 digest，不把结论回流进日志。所以 <code>rebuildDigest()</code> 能给一个本进程从没见过的会话重建摘要。</p>
+<p>落到 journal 的数据模型，每行都带这四个键，同一次调用的 start / end 两行靠一个 <code>id</code> 配对：</p>
+<table><thead><tr><th>键</th><th>作用</th></tr></thead><tbody><tr><td><code>v</code></td><td>wire 版本，冻结在 1</td></tr><tr><td><code>sid</code></td><td>会话 id</td></tr><tr><td><code>task</code> / <code>item</code></td><td>这次调用属于哪个任务、挂在哪个待办下</td></tr></tbody></table>
+<p><code>durMs</code> 是工具自己的单调执行时间，<code>wallMs</code> 含调度、是上界，<code>item</code> 的 <code>elapsedMs</code> 是某个待办在 in_progress 停了多久，而 <code>elapsedMs</code> 分不清是 agent 在跑还是挂着没动，这点要注意。归因则在调用 start 那一刻冻结：<code>task</code> 和 <code>item</code> 一旦定下，end 行会沿用同一归属，中途待办列表变了也不会错挂。</p>
+<p>digest 开头自带一段 <code>## data quality</code>，先把可信边界摊给模型：item 归因覆盖率（同一批任务里能高到 96%、也能低到 20%，这是下界、不是全量）、token 总数覆盖率、compaction 成功几条跳过几条。先说清"水位"，模型才不会拿不完整的证据下结论。</p>
+<h2>上周它自己逮到一个卡点</h2>
+<p>我让 agent 读当天的工作证据。它指出，agent 把整份文档往里塞，上下文就是这么一路涨上去的。这不是我盯着日志翻出来的，是 agent 读 digest 自己看出来的，它读的是带归因的证据，才敢把"哪类调用在吃上下文"这种话讲出来。一个很明显的上下文管理毛病，之前我根本没意识到。</p>
+<p>于是我改了注入策略，不一次性喂全篇，按节切、按当前问题只注入相关那几段。改善有限，但上下文爬升确实慢了一截，不再像以前没干多少活就顶到压缩线。一个很小的改进，但我觉得是个开始。</p>
+<p>同样的读法还能跨任务比。下面是同一批、同模型、体量相近的两个孪生规则族任务，让 agent 读各自的 digest 摆出来的对比，041 比 040 多花 55 分钟墙钟，时间到底花在哪，一眼能看出来，顺带也暴露了上面说的那个归因覆盖率差（96% 对 20%）。</p>
+<p><img alt="040 与 041 的 digest 对比" src="assets/pi-workfeed-digest-compare.png" loading="lazy"></p>
+<h2>几个当时想明白的取舍</h2>
+<p>功能本身不稀奇，计时、日志、摘要，谁都能做。写它不是为了做功能，是为了把"数据怎么接、什么口径"这件事钉死：</p>
+<p><strong>真值和摘要分家</strong>。digest 每次从日志重算，绝不拿内存里的数攒着，这样哪怕进程重启，2000 次调用照样数得出 2000；digest 删了也没事，重建就是。</p>
+<p><strong>全量替换的静默丢项</strong>。待办列表原来用 <code>write</code> 全量覆盖：新列表一旦漏了旧项，那些项连同已累计的计时就悄悄丢失。修的时候我没改语义，先加了一个 <code>action=update</code>（按 id 改单项、保住文本和累计时间），再让部分 <code>write</code> 不再静默，被漏掉的项照样报进 <code>details.dropped</code>，带 id、文本、elapsed。为什么不改成增量？那会动 full-replace 语义，而这个 bug 真正要的是解决丢项的问题，去掉静默就够了。</p>
+<p><strong>v:1 是契约，不是随手写的内部格式</strong>。wire 版本（日志线上格式的版本号，即字段 v）只在格式破坏时才升级（字段删、改名、换义、invariant 变），加字段、改文档都不动 wire；<code>schema-freeze</code> 测试拿快照监控，多一个字段或少一个就红。所以消费方可以按声明的字段写解析，一个 patch 版不会偷改线格式，改了就是显式的 wire 升级，按 breaking 处理。</p>
+<p><strong>隐私是边界</strong>。默认会把提示词正文和工具输出写进本地日志，这些内容按敏感数据对待；<code>PI_WORKFEED_CONTENT=0</code> 退成只留元数据，脱敏尽力而为、不承诺绝对安全。</p>
+<h2>从可观测到自举：这才是我想走的方向</h2>
+<p>回头看上周那次，agent 自己读 digest，推断出 agent 把整份文档往里塞。这就是我想推的东西，<strong>自举</strong>：agent 跑、留下证据、读证据、改流程。</p>
+<p>我为什么把 pi-workfeed 只做成"数据入口"、不碰反思和重试？因为 Reflexion 已经证明，利用自身失败经验形成反馈，可以改善后续任务表现。但要让这种反馈从语言层面的自我复盘进一步走向工程化、可量化的持续优化，还需要可靠的运行数据作为基础。主流 agent 那种对话流水给不了，没归因、因果靠猜、格式不稳。所以我没去重造反思回路，而是把可归因、格式稳定、模型读得动的工作流证据先做好。</p>
+<p>当前"让 agent 去读 digest"还靠你开口，反思闭环我没做，但入口通了。可观测只是手段，让 agent 拿自己的证据优化自己，哪怕每转一圈只优化百分之一，也是有效的、可量化的提升。</p>
+<p>下次看任何 agent 的会话记录，先问三件事，有没有任务归因、格式稳不稳、模型能不能直接读。三条都缺，它就只是日志；补齐了，才谈得上让 agent 自己读、自己优化。这套证据层不非得用我的实现，你在自己的 agent 上照这三条搭一份，回路一样转得起来。</p>
+<h2>想试的话</h2>
+<p>pi-workfeed 在 npm 上开源，可以让你的 agent 帮你装，也可以：</p>
+<pre><code class="language-bash">pi install npm:pi-workfeed</code></pre>
+<p>会话里 <code>/reload</code>，然后 <code>/workfeed</code> 会打印出日志路径和会话 id。跑完让 agent 读 digest 就行。</p>
+<p>有问题、想法，或者哪个口径你觉得有问题，直接去 GitHub Discussions 发帖，README 里已经挂了链接。</p>
+<p>项目：<code>Wren-Xin/pi-workfeed</code> · MIT</p>
+  </article>
+  <footer><p class="copyright">&copy; Wren-Xin · <a href="https://github.com/Wren-Xin">GitHub</a></p></footer>
+</main>
+</body>
+</html>

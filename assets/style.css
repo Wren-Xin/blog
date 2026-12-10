@@ -131,3 +131,37 @@ footer p { margin: 0.35rem 0; }
   .hero h1 { font-size: 1.8rem; }
   .work-head { flex-direction: column; gap: 0.25rem; }
 }
+
+/* --- article / notes pages --- */
+.post-nav { margin: 0 0 2rem; font-size: 0.85rem; }
+.post h1 { font-size: 1.7rem; line-height: 1.35; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 0.4rem; }
+.post-meta { color: var(--muted); font-size: 0.82rem; margin: 0 0 2rem; }
+.post h2 { font-size: 1.2rem; font-weight: 700; color: var(--fg); text-transform: none; letter-spacing: 0; margin: 2.2rem 0 0.8rem; }
+.post h3 { font-size: 1.05rem; font-weight: 700; color: var(--fg); margin: 1.6rem 0 0.6rem; }
+.post p { margin: 0 0 1.1rem; }
+.post ul, .post ol { margin: 0 0 1.1rem; padding-left: 1.4rem; }
+.post li { margin: 0.3rem 0; }
+.post a { text-decoration: none; }
+.post a:hover { text-decoration: underline; }
+.post code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.88em;
+  background: var(--line);
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+}
+.post pre {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  margin: 0 0 1.2rem;
+}
+.post pre code { background: none; padding: 0; font-size: 0.85rem; line-height: 1.6; }
+.post table { border-collapse: collapse; width: 100%; margin: 0 0 1.2rem; font-size: 0.92rem; }
+.post th, .post td { border: 1px solid var(--line); padding: 0.5rem 0.7rem; text-align: left; }
+.post th { background: var(--card); font-weight: 600; }
+.post blockquote { margin: 0 0 1.2rem; padding: 0.2rem 1rem; border-left: 3px solid var(--accent); color: var(--muted); }
+.post img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; margin: 0.5rem 0 1.2rem; }
+.post hr { border: none; border-top: 1px solid var(--line); margin: 2rem 0; }

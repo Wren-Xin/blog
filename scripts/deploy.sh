@@ -33,7 +33,7 @@ STAGE="$(mktemp -d)"
 trap 'rm -rf -- "$STAGE" 2>/dev/null || true' EXIT
 
 # Only publish the files the site actually needs.
-cp -R "$SRC_DIR/index.html" "$SRC_DIR/assets" "$STAGE/"
+cp -R "$SRC_DIR/index.html" "$SRC_DIR/assets" "$SRC_DIR/notes" "$STAGE/"
 
 echo "Deploying to ${DEPLOY_HOST}:${DEPLOY_PATH} (port ${PORT})"
 # Archive the previous version outside webroot.

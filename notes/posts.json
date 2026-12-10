@@ -1,0 +1,8 @@
+[
+  {
+    "slug": "pi-workfeed",
+    "title": "Agent 干了十个小时的活，我却不知道它在干什么",
+    "date": "2026-12-10",
+    "summary": "给 coding agent 做工作流可观测——把每次会话的工具调用、耗时、token、待办归因成一本 agent 自己读得懂的账，为流程优化提供数据入口。"
+  }
+]
