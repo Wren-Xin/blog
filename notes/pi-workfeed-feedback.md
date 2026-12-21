@@ -1,5 +1,5 @@
 ---
-title: 复盘写得再漂亮，也不算反馈
+title: Agent 不应该只汇报结果：Pi Agent 从证据到方法
 slug: pi-workfeed-feedback
 date: 2026-12-21
 summary: 记录只解决了一半。把 agent 的会话按四个能检验的问题走一遍，从"发生过什么"推到"下次改什么、怎么验证"，最后一步——哪些改动值得变成长期规则——留给人自己。
@@ -135,4 +135,4 @@ agent 的总结，天然会往"我做到了"的方向靠。拿它当尺子，量
 
 ---
 
-pi-workfeed · MIT · [GitHub](https://github.com/Wren-Xin/pi-workfeed)。上一篇：[Agent 干了十个小时的活，我却不知道它在干什么](pi-workfeed.html)。原文首发于掘金：[复盘写得再漂亮，也不算反馈](https://juejin.cn/post/7721566370794635283)。
+pi-workfeed · MIT · [GitHub](https://github.com/Wren-Xin/pi-workfeed)。上一篇：[Agent 干了十个小时的活，我却不知道它在干什么](pi-workfeed.html)。原文首发于掘金：[Agent 不应该只汇报结果：Pi Agent 从证据到方法](https://juejin.cn/post/7721566370794635283)。
