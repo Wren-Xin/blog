@@ -92,3 +92,7 @@ pi install npm:pi-workfeed
 有问题、想法，或者哪个口径你觉得有问题，直接去 GitHub Discussions 发帖，README 里已经挂了链接。
 
 项目：`Wren-Xin/pi-workfeed` · MIT
+
+---
+
+下一篇：[Agent 不应该只汇报结果：Pi Agent 从证据到方法](pi-workfeed-feedback.html)。
